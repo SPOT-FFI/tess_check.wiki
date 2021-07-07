@@ -1,0 +1,20 @@
+# Already implemented on someone's version
+* a clunky addition to tesscheck_autorun that updates the targets spreadsheet when objects have lightcurves that didn't before (either because future TESS sectors have finished or because you downloaded fainter objects), as well as each users spreadsheet to make those rows appear fresh to the larger run tesscheck. (Mark)
+* Checkboxes for spot evolution and possible eclipses, and an additional "possible" quality flag (Stephanie/Jessica)
+
+
+# Additional wishlist items
+* a script that pulls contamination info from TIC to create a little report once you have a target list. I also half made an overlay to add onto the TESS cut out of Gaia sources. (Mark)
+* an offline version, which can push updates to the data base upon request. (Jason)
+* using os.path.exists() instead of the glob function in some places (Stephanie)
+* minimizing duplicated variable names (Stephanie)
+* moving all the functions in tesscheck.py into separate modules to make editing and error tracing easier (Stephanie)
+* incorporating LightKurve to read in HLSP light curve files if desired (Stephanie)
+* improving auto and skipping full interaction for "good" results (Jason)
+  * I'd like to speed up the inspection process. We should be able to set up the Auto run to determine good classifications and generate nice plots in the majority of cases. One way that might speed up the inspection process is by adding a step intermediate to the auto run and the full interactive inspection, where auto-generated PNGs are displayed via IPython.display.Image
+  * It should be much quicker to load a PNG than reading and plotting the light curve CSV and FFI cutout and running the periodogram twice. Then we have two buttons: accept or review. We'd need another column in the user's sheet for keeping track of the inspection status: NoData, Done, Inspect, NotClassified, for example. Then we can get through most of the stars (hopefully) more quickly, again assuming most can be accepted based on an improved version of the automated analysis.
+  * Often, if I do modify settings, it is to change the yrange to better center the light curve or switch to xlog on the periodogram, which can be fixed in most/all cases with some minor adjustments. I also flag EBs and multiple periods, which could be done without reloading the data. Technically, we could add a few buttons to this stage, which could update the spreadsheet (which will be updated anyway). 
+  * One issue is the identification of half-period harmonics: let's say a star has two sectors of data. In one sector, it double dips and the periodogram favors the true period. In the other sector, the periodogram favors the half-period because the spot pattern changed and now is very symmetric. Well, if we automatically pick to show the sector with the highest LS power, then we'll miss the true period and not see it upon review of the PNG. So, maybe we should check for significant power at the x1/2 and x2 periods and automatically flag those for followup (so instead of setting it at NotClassified before viewing the PNG, it is set to Inspect and the PNG step is skipped). We could also analyze the sectors separately during the auto step and flag those as Inspect that show significant max powers at different periods. 
+  * Isn't this adding more work? Well, if we can get Auto to do a good job in most cases and we can significantly speed up their review process, then looking at "Inspect" stars twice (at the PNG stage and the interactive stage) will take less time than that saved by speeding through the acceptable results at the PNG stage. 
+* tkinter? bokeh? (Jason)
+* For stars with more than a few sectors of data, would it be nice to add a second light curve row, where we show the sector that best illustrates the period, and then we have a row that shows the full data set? It would be nice to see cases where stars remain in phase for long times. I'm not sure what to do with that information, but maybe it's good to keep track of.
